@@ -111,7 +111,7 @@ class _BudgetsInsightsScreenState extends ConsumerState<BudgetsInsightsScreen> {
           IconButton(
             tooltip: 'Add Budget or Category',
             icon: Icon(
-              Icons.add_box_outlined,
+              Icons.add_box_rounded,
               color: theme.foregroundColor,
             ),
             onPressed: () {
@@ -183,11 +183,11 @@ class _BudgetsInsightsScreenState extends ConsumerState<BudgetsInsightsScreen> {
             .toList(growable: false);
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: <Widget>[
             for (final alert in alerts) ...<Widget>[
@@ -369,11 +369,11 @@ class _BudgetsInsightsScreenState extends ConsumerState<BudgetsInsightsScreen> {
       ),
       data: (data) {
         return ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: <Widget>[
             Text(
@@ -503,11 +503,11 @@ class _BudgetsInsightsScreenState extends ConsumerState<BudgetsInsightsScreen> {
       ),
       data: (data) {
         return ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: <Widget>[
             Row(

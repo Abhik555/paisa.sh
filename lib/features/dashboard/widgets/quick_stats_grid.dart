@@ -41,19 +41,19 @@ class QuickStatsGrid extends StatelessWidget {
     final theme = TerminalTheme.of(context);
     final items = <({IconData icon, String label, String value, String? sub})>[
       (
-        icon: Icons.category_outlined,
+        icon: Icons.category_rounded,
         label: 'TOP CATEGORY',
         value: stats.topCategoryName ?? '—',
         sub: stats.topCategoryPaise > 0 ? _fmt(stats.topCategoryPaise) : null,
       ),
       (
-        icon: Icons.storefront_outlined,
+        icon: Icons.storefront_rounded,
         label: 'TOP PAYEE',
         value: stats.topPayeeName ?? '—',
         sub: stats.topPayeePaise > 0 ? _fmt(stats.topPayeePaise) : null,
       ),
       (
-        icon: Icons.today_outlined,
+        icon: Icons.today_rounded,
         label: 'DAILY AVG',
         value: _fmt(stats.dailyAveragePaise),
         sub: 'per day',

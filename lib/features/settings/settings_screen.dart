@@ -51,11 +51,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         commandArgs: theme.showPromptChrome ? '--config' : null,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           AppTokens.space16,
           AppTokens.space12,
           AppTokens.space16,
-          AppTokens.space24,
+          AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: <Widget>[
           TerminalCard(
@@ -161,21 +161,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: AppTokens.space8),
                 TerminalListTile(
                   dense: true,
-                  leading: const Icon(Icons.table_chart_outlined),
+                  leading: const Icon(Icons.table_chart_rounded),
                   title: const Text('Export CSV'),
                   subtitle: const Text('Select date range and share/save CSV'),
                   onTap: _busy ? null : () => _exportFile(isPdf: false),
                 ),
                 TerminalListTile(
                   dense: true,
-                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  leading: const Icon(Icons.picture_as_pdf_rounded),
                   title: const Text('Export PDF Report'),
                   subtitle: const Text('Summary metrics & transaction table'),
                   onTap: _busy ? null : () => _exportFile(isPdf: true),
                 ),
                 TerminalListTile(
                   dense: true,
-                  leading: const Icon(Icons.backup_outlined),
+                  leading: const Icon(Icons.backup_rounded),
                   title: const Text('Backup Database File'),
                   subtitle: const Text('Save local SQLite database via picker'),
                   onTap: _busy ? null : _backupDb,
@@ -259,7 +259,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(Icons.verified_user_outlined, color: theme.positiveColor),
+                Icon(Icons.verified_user_rounded, color: theme.positiveColor),
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Column(
@@ -299,14 +299,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: AppTokens.space8),
                 TerminalListTile(
                   dense: true,
-                  leading: const Icon(Icons.bug_report_outlined),
+                  leading: const Icon(Icons.bug_report_rounded),
                   title: const Text('SMS Parser TestBench'),
                   subtitle: const Text('Paste any SMS and inspect or force-save'),
                   onTap: widget.onOpenSmsDebug,
                 ),
                 TerminalListTile(
                   dense: true,
-                  leading: const Icon(Icons.widgets_outlined),
+                  leading: const Icon(Icons.widgets_rounded),
                   title: const Text('Terminal UI Component Gallery'),
                   subtitle: const Text('Inspect all Terminal & ASCII primitives'),
                   onTap: widget.onOpenGallery,

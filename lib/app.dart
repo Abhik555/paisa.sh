@@ -405,22 +405,22 @@ class _PaisaShShell extends StatelessWidget {
 
   static const List<TerminalNavItem> _items = <TerminalNavItem>[
     TerminalNavItem(
-      icon: Icons.terminal_outlined,
+      icon: Icons.terminal_rounded,
       selectedIcon: Icons.terminal_rounded,
       label: 'Home',
     ),
     TerminalNavItem(
-      icon: Icons.receipt_long_outlined,
+      icon: Icons.receipt_long_rounded,
       selectedIcon: Icons.receipt_long_rounded,
       label: 'Activity',
     ),
     TerminalNavItem(
-      icon: Icons.pie_chart_outline_rounded,
+      icon: Icons.pie_chart_rounded,
       selectedIcon: Icons.pie_chart_rounded,
       label: 'Budgets',
     ),
     TerminalNavItem(
-      icon: Icons.tune_outlined,
+      icon: Icons.tune_rounded,
       selectedIcon: Icons.tune_rounded,
       label: 'Settings',
     ),
@@ -457,13 +457,33 @@ class _PaisaShShell extends StatelessWidget {
       );
     }
 
+    final mq = MediaQuery.of(context);
     return Scaffold(
       backgroundColor: theme.backgroundColor,
-      body: navigationShell,
-      bottomNavigationBar: TerminalNavBar(
-        currentIndex: currentIndex,
-        items: _items,
-        onTap: onSelect,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Positioned.fill(
+            child: MediaQuery(
+              data: mq.copyWith(
+                padding: mq.padding.copyWith(
+                  bottom: mq.padding.bottom + 84,
+                ),
+              ),
+              child: navigationShell,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: TerminalNavBar(
+              currentIndex: currentIndex,
+              items: _items,
+              onTap: onSelect,
+            ),
+          ),
+        ],
       ),
     );
   }

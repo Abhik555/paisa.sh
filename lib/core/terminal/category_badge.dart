@@ -30,36 +30,36 @@ class CategoryBadge extends StatelessWidget {
   static IconData iconForCategory(String name) {
     final lower = name.toLowerCase();
     if (lower.contains('food') || lower.contains('dining')) {
-      return Icons.restaurant_outlined;
+      return Icons.restaurant_rounded;
     }
     if (lower.contains('grocer')) {
-      return Icons.local_grocery_store_outlined;
+      return Icons.local_grocery_store_rounded;
     }
     if (lower.contains('transport') || lower.contains('fuel')) {
-      return Icons.directions_car_outlined;
+      return Icons.directions_car_rounded;
     }
     if (lower.contains('shop')) {
-      return Icons.shopping_bag_outlined;
+      return Icons.shopping_bag_rounded;
     }
     if (lower.contains('bill') || lower.contains('utilit')) {
-      return Icons.bolt_outlined;
+      return Icons.bolt_rounded;
     }
     if (lower.contains('sub')) {
       return Icons.autorenew_rounded;
     }
     if (lower.contains('entertain')) {
-      return Icons.movie_outlined;
+      return Icons.movie_rounded;
     }
     if (lower.contains('health') || lower.contains('pharm')) {
-      return Icons.local_pharmacy_outlined;
+      return Icons.local_pharmacy_rounded;
     }
     if (lower.contains('travel')) {
-      return Icons.flight_outlined;
+      return Icons.flight_rounded;
     }
     if (lower.contains('transfer')) {
       return Icons.swap_horiz_rounded;
     }
-    return Icons.label_outline_rounded;
+    return Icons.label_rounded;
   }
 
   @override

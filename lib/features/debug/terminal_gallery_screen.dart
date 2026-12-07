@@ -69,13 +69,20 @@ class _TerminalGalleryScreenState extends State<TerminalGalleryScreen> {
           showBackButton: true,
           showOfflineBadge: true,
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppTokens.space16,
-            AppTokens.space12,
-            AppTokens.space16,
-            AppTokens.space24,
-          ),
+        body: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            Positioned.fill(
+              child: Builder(
+                builder: (innerContext) => ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppTokens.space16,
+                    AppTokens.space12,
+                    AppTokens.space16,
+                    AppTokens.space24 +
+                        MediaQuery.paddingOf(innerContext).bottom +
+                        84,
+                  ),
           children: <Widget>[
             TerminalCard(
               child: Column(
@@ -234,20 +241,29 @@ class _TerminalGalleryScreenState extends State<TerminalGalleryScreen> {
               ),
             ),
           ],
-        ),
-        bottomNavigationBar: TerminalNavBar(
-          currentIndex: 0,
-          onTap: (_) {},
-          items: const <TerminalNavItem>[
-            TerminalNavItem(
-              icon: Icons.terminal_outlined,
-              selectedIcon: Icons.terminal_rounded,
-              label: 'Home',
+                ),
+              ),
             ),
-            TerminalNavItem(
-              icon: Icons.receipt_long_outlined,
-              selectedIcon: Icons.receipt_long_rounded,
-              label: 'Activity',
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: TerminalNavBar(
+                currentIndex: 0,
+                onTap: (_) {},
+                items: const <TerminalNavItem>[
+                  TerminalNavItem(
+                    icon: Icons.terminal_rounded,
+                    selectedIcon: Icons.terminal_rounded,
+                    label: 'Home',
+                  ),
+                  TerminalNavItem(
+                    icon: Icons.receipt_long_rounded,
+                    selectedIcon: Icons.receipt_long_rounded,
+                    label: 'Activity',
+                  ),
+                ],
+              ),
             ),
           ],
         ),

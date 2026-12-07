@@ -97,8 +97,8 @@ class _HeroSpendCardState extends State<HeroSpendCard> {
             trailing: widget.hideAmountsByDefault
                 ? Icon(
                     masked
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
                     size: 16,
                     color: theme.mutedForegroundColor,
                   )

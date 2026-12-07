@@ -74,22 +74,22 @@ void main() {
     var currentIndex = 0;
     const items = <TerminalNavItem>[
       TerminalNavItem(
-        icon: Icons.terminal_outlined,
+        icon: Icons.terminal_rounded,
         selectedIcon: Icons.terminal_rounded,
         label: 'Home',
       ),
       TerminalNavItem(
-        icon: Icons.receipt_long_outlined,
+        icon: Icons.receipt_long_rounded,
         selectedIcon: Icons.receipt_long_rounded,
         label: 'Activity',
       ),
       TerminalNavItem(
-        icon: Icons.pie_chart_outline_rounded,
+        icon: Icons.pie_chart_rounded,
         selectedIcon: Icons.pie_chart_rounded,
         label: 'Budgets',
       ),
       TerminalNavItem(
-        icon: Icons.tune_outlined,
+        icon: Icons.tune_rounded,
         selectedIcon: Icons.tune_rounded,
         label: 'Settings',
       ),
@@ -103,11 +103,21 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) {
               return Scaffold(
-                body: const SizedBox.expand(),
-                bottomNavigationBar: TerminalNavBar(
-                  currentIndex: currentIndex,
-                  items: items,
-                  onTap: (next) => setState(() => currentIndex = next),
+                body: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    const SizedBox.expand(),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: TerminalNavBar(
+                        currentIndex: currentIndex,
+                        items: items,
+                        onTap: (next) => setState(() => currentIndex = next),
+                      ),
+                    ),
+                  ],
                 ),
               );
             },
@@ -120,8 +130,9 @@ void main() {
     expect(find.byType(M3EHorizontalFloatingToolbar), findsOneWidget);
     expect(find.byType(M3EToggleButtonGroup), findsOneWidget);
     expect(find.text('Home'), findsWidgets);
+    expect(tester.getSize(find.byTooltip('Budgets').first), const Size(48, 48));
 
-    await tester.tap(find.byIcon(Icons.receipt_long_outlined).first);
+    await tester.tap(find.byIcon(Icons.receipt_long_rounded).first);
     await tester.pumpAndSettle();
 
     expect(currentIndex, 1);

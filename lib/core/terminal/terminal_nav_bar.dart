@@ -15,7 +15,7 @@ class TerminalNavItem {
     this.commandLabel,
   });
 
-  /// Default outline icon.
+  /// Default icon.
   final IconData icon;
 
   /// Active selected icon.
@@ -28,9 +28,10 @@ class TerminalNavItem {
   final String? commandLabel;
 }
 
-/// Compact-width Material 3 Expressive floating navigation bar styled with
-/// active [TerminalTheme] CLI colors, monospace labels, zero shadows, and
-/// `48dp` touch targets.
+/// Compact-width floating Material 3 Expressive navigation bar styled with
+/// opaque active [TerminalTheme] CLI colors, exact circular (`48×48`) icon
+/// targets, a round active capsule, and zero surrounding background box so it
+/// floats cleanly above scrollable content.
 class TerminalNavBar extends StatelessWidget {
   /// Creates a [TerminalNavBar].
   const TerminalNavBar({
@@ -52,22 +53,17 @@ class TerminalNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
-    final isSharp = theme.borderStyle == TerminalBorderStyle.sharpGrid;
     final motion = theme.reduceMotion
         ? M3EMotion.standardEffectsFast
         : M3EMotion.expressiveSpatialFast;
 
-    final toolbarRadius = isSharp
-        ? 0.0
-        : (theme.borderStyle == TerminalBorderStyle.hairline ? 20.0 : 32.0);
-    final toolbarShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(toolbarRadius),
+    final toolbarBg = Color.alphaBlend(
+      theme.foregroundColor.withValues(alpha: 0.05),
+      theme.surfaceColor,
+    );
+    final toolbarShape = StadiumBorder(
       side: BorderSide(color: theme.borderColor, width: 1),
     );
-
-    final buttonRadius = isSharp ? 0.0 : 24.0;
-    final checkedRadius = isSharp ? 0.0 : 14.0;
-    final pressedRadius = isSharp ? 0.0 : 10.0;
 
     final itemDecoration = M3EToggleButtonDecoration(
       backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -82,102 +78,96 @@ class TerminalNavBar extends StatelessWidget {
         }
         return theme.mutedForegroundColor;
       }),
-      side: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) {
-          return BorderSide(color: theme.accentColor, width: 1);
-        }
-        return BorderSide(color: theme.borderColor, width: 1);
-      }),
+      side: const WidgetStatePropertyAll<BorderSide>(BorderSide.none),
       motion: motion,
       haptic: M3EHapticFeedback.none,
-      borderRadius: buttonRadius,
-      uncheckedRadius: buttonRadius,
-      checkedRadius: checkedRadius,
-      pressedRadius: pressedRadius,
-      hoveredRadius: isSharp ? 0.0 : 18.0,
+      borderRadius: 24,
+      uncheckedRadius: 24,
+      checkedRadius: 24,
+      hoveredRadius: 24,
+      pressedRadius: 20,
     );
 
-    return ColoredBox(
-      color: theme.backgroundColor,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppTokens.space16,
-            AppTokens.space8,
-            AppTokens.space16,
-            AppTokens.space12,
-          ),
-          child: Center(
-            heightFactor: 1.0,
-            child: M3EHorizontalFloatingToolbar(
-              expanded: true,
-              decoration: M3EFloatingToolbarDecoration(
-                colors: M3EFloatingToolbarColors(
-                  toolbarContainerColor: theme.surfaceColor,
-                  toolbarContentColor: theme.foregroundColor,
-                  fabContainerColor: theme.accentColor,
-                  fabContentColor: theme.onAccentColor,
-                ),
-                shape: toolbarShape,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 6,
-                ),
-                containerSize: 64,
-                expandedShadowElevation: 0,
-                collapsedShadowElevation: 0,
-                motion: motion,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.space16,
+          AppTokens.space4,
+          AppTokens.space16,
+          AppTokens.space12,
+        ),
+        child: Center(
+          heightFactor: 1.0,
+          child: M3EHorizontalFloatingToolbar(
+            expanded: true,
+            decoration: M3EFloatingToolbarDecoration(
+              colors: M3EFloatingToolbarColors(
+                toolbarContainerColor: toolbarBg,
+                toolbarContentColor: theme.foregroundColor,
+                fabContainerColor: theme.accentColor,
+                fabContentColor: theme.onAccentColor,
               ),
-              content: M3EToggleButtonGroup(
-                type: M3EButtonGroupType.standard,
-                shape: isSharp ? M3EButtonShape.square : M3EButtonShape.round,
-                style: M3EButtonStyle.filled,
-                density: M3EButtonGroupDensity.compact,
-                spacing: 6,
-                neighborSquish: !theme.reduceMotion,
-                expandedRatio: theme.reduceMotion ? 0.0 : 0.14,
-                overflow: M3EButtonGroupOverflow.scroll,
-                selectedIndex: currentIndex,
-                onSelectedIndexChanged: (nextIndex) {
-                  if (nextIndex == null) {
-                    onTap(currentIndex);
-                    return;
-                  }
-                  if (nextIndex != currentIndex) {
-                    AppHaptics.selection();
-                  }
-                  onTap(nextIndex);
-                },
-                size: M3EButtonSize.custom(
-                  height: AppTokens.minTouchTarget,
-                  hPadding: 14,
-                  iconSize: 20,
-                  iconGap: 6,
-                ),
-                decoration: itemDecoration,
-                actions: List<M3EToggleButtonGroupAction>.generate(items.length, (
-                  i,
-                ) {
-                  final item = items[i];
-                  final selected = i == currentIndex;
-                  final displayText = item.commandLabel ?? item.label;
+              shape: toolbarShape,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 8,
+              ),
+              containerSize: 64,
+              expandedShadowElevation: 6,
+              collapsedShadowElevation: 6,
+              motion: motion,
+            ),
+            content: M3EToggleButtonGroup(
+              type: M3EButtonGroupType.standard,
+              shape: M3EButtonShape.round,
+              style: M3EButtonStyle.filled,
+              density: M3EButtonGroupDensity.compact,
+              spacing: 8,
+              neighborSquish: !theme.reduceMotion,
+              expandedRatio: theme.reduceMotion ? 0.0 : 0.14,
+              overflow: M3EButtonGroupOverflow.scroll,
+              selectedIndex: currentIndex,
+              onSelectedIndexChanged: (nextIndex) {
+                if (nextIndex == null) {
+                  onTap(currentIndex);
+                  return;
+                }
+                if (nextIndex != currentIndex) {
+                  AppHaptics.selection();
+                }
+                onTap(nextIndex);
+              },
+              // hPadding = 26 -> unchecked icon-only halves to 13dp/side
+              // (13 + 22 + 13 = 48dp exact circle), checked shows icon + label.
+              size: M3EButtonSize.custom(
+                height: AppTokens.minTouchTarget,
+                hPadding: 26,
+                iconSize: 22,
+                iconGap: 6,
+              ),
+              decoration: itemDecoration,
+              actions: List<M3EToggleButtonGroupAction>.generate(items.length, (
+                i,
+              ) {
+                final item = items[i];
+                final selected = i == currentIndex;
+                final displayText = item.commandLabel ?? item.label;
 
-                  return M3EToggleButtonGroupAction(
-                    icon: Icon(selected ? item.selectedIcon : item.icon),
-                    checkedLabel: Text(
-                      displayText,
-                      style: theme.monoStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: theme.onAccentColor,
-                      ),
+                return M3EToggleButtonGroupAction(
+                  icon: Icon(selected ? item.selectedIcon : item.icon),
+                  checkedLabel: Text(
+                    displayText,
+                    style: theme.monoStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: theme.onAccentColor,
                     ),
-                    semanticLabel: item.label,
-                    tooltip: item.label,
-                  );
-                }),
-              ),
+                  ),
+                  semanticLabel: item.label,
+                  tooltip: item.label,
+                );
+              }),
             ),
           ),
         ),
@@ -209,7 +199,6 @@ class TerminalNavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
-    final isSharp = theme.borderStyle == TerminalBorderStyle.sharpGrid;
 
     return Container(
       decoration: BoxDecoration(
@@ -227,9 +216,7 @@ class TerminalNavRail extends StatelessWidget {
         },
         labelType: NavigationRailLabelType.all,
         indicatorColor: theme.accentColor,
-        indicatorShape: isSharp
-            ? const RoundedRectangleBorder()
-            : const StadiumBorder(),
+        indicatorShape: const StadiumBorder(),
         selectedIconTheme: IconThemeData(color: theme.onAccentColor),
         unselectedIconTheme: IconThemeData(color: theme.mutedForegroundColor),
         selectedLabelTextStyle: theme.monoStyle(

@@ -72,8 +72,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 : 'Hide amounts',
             icon: Icon(
               appearance.hideAmountsByDefault
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
+                  ? Icons.visibility_off_rounded
+                  : Icons.visibility_rounded,
               color: theme.foregroundColor,
             ),
             onPressed: () {
@@ -96,11 +96,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ref.invalidate(dashboardBundleProvider);
         },
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space12,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: <Widget>[
             bundleAsync.when(
@@ -347,7 +347,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 child: Column(
                   children: <Widget>[
                     Icon(
-                      Icons.receipt_long_outlined,
+                      Icons.receipt_long_rounded,
                       size: 32,
                       color: theme.mutedForegroundColor,
                     ),
@@ -378,14 +378,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       alignment: Alignment.centerLeft,
                       padding: const EdgeInsets.only(left: AppTokens.space16),
                       color: theme.accentColor.withValues(alpha: 0.2),
-                      child: Icon(Icons.edit_outlined, color: theme.accentColor),
+                      child: Icon(Icons.edit_rounded, color: theme.accentColor),
                     ),
                     secondaryBackground: Container(
                       alignment: Alignment.centerRight,
                       padding: const EdgeInsets.only(right: AppTokens.space16),
                       color: theme.negativeColor.withValues(alpha: 0.2),
                       child: Icon(
-                        Icons.visibility_off_outlined,
+                        Icons.visibility_off_rounded,
                         color: theme.negativeColor,
                       ),
                     ),

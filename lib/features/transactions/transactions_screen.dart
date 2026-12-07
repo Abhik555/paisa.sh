@@ -80,7 +80,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             icon: Icon(
               appearance.listDensity == ListDensity.comfortable
                   ? Icons.view_headline_rounded
-                  : Icons.view_agenda_outlined,
+                  : Icons.view_agenda_rounded,
               color: theme.foregroundColor,
             ),
             onPressed: () {
@@ -169,27 +169,27 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       (
                         TransactionViewMode.timeline,
                         'Timeline',
-                        Icons.view_day_outlined,
+                        Icons.view_day_rounded,
                       ),
                       (
                         TransactionViewMode.category,
                         'Categories',
-                        Icons.category_outlined,
+                        Icons.category_rounded,
                       ),
                       (
                         TransactionViewMode.merchant,
                         'Merchants',
-                        Icons.store_outlined,
+                        Icons.store_rounded,
                       ),
                       (
                         TransactionViewMode.account,
                         'Banks',
-                        Icons.account_balance_outlined,
+                        Icons.account_balance_rounded,
                       ),
                       (
                         TransactionViewMode.calendar,
                         'Calendar',
-                        Icons.calendar_month_outlined,
+                        Icons.calendar_month_rounded,
                       ),
                     ].map((entry) {
                       return Padding(
@@ -356,7 +356,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Icon(
-                    Icons.inbox_outlined,
+                    Icons.inbox_rounded,
                     size: 36,
                     color: theme.mutedForegroundColor,
                   ),
@@ -405,11 +405,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
         return ListView.builder(
           controller: _scrollCtrl,
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space4,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           itemCount: dayGroups.length + (pageState.isLoadingMore ? 1 : 0),
           itemBuilder: (context, groupIndex) {
@@ -551,11 +551,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       error: (e, _) => Center(child: Text('$e')),
       data: (meta) {
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           itemCount: meta.categoryBreakdown.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppTokens.space8),
@@ -612,11 +612,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       error: (e, _) => Center(child: Text('$e')),
       data: (meta) {
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           itemCount: meta.merchantSummaries.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppTokens.space8),
@@ -690,11 +690,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       error: (e, _) => Center(child: Text('$e')),
       data: (meta) {
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           itemCount: meta.accountSummaries.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppTokens.space8),
@@ -716,7 +716,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     border: Border.all(color: theme.borderColor),
                   ),
                   child: Icon(
-                    Icons.account_balance_outlined,
+                    Icons.account_balance_rounded,
                     color: theme.accentColor,
                     size: 18,
                   ),
@@ -772,11 +772,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         };
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppTokens.space16,
             AppTokens.space8,
             AppTokens.space16,
-            AppTokens.space24,
+            AppTokens.space24 + MediaQuery.paddingOf(context).bottom,
           ),
           children: <Widget>[
             TerminalCard(
