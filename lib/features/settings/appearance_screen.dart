@@ -398,7 +398,7 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
           TerminalListTile(
             dense: true,
             title: const Text('Claude-Style Command Chrome'),
-            subtitle: const Text('Show > paisa.sh flags, /tabs, and ⎿ tree prefixes'),
+            subtitle: const Text('Show > paisa.sh flags and ⎿ tree prefixes'),
             trailing: TerminalSwitch(
               value: s.showPromptChrome,
               onChanged: (v) => _update(s.copyWith(showPromptChrome: v)),

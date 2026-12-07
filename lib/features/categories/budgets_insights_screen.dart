@@ -145,11 +145,16 @@ class _BudgetsInsightsScreenState extends ConsumerState<BudgetsInsightsScreen> {
           ),
           const SizedBox(height: AppTokens.space8),
           Expanded(
-            child: switch (_tabIndex) {
-              0 => _buildBudgetsTab(context, theme),
-              1 => _buildInsightsTab(context, theme),
-              _ => _buildCategoriesRulesTab(context, theme),
-            },
+            child: TerminalTabTransition(
+              child: KeyedSubtree(
+                key: ValueKey<int>(_tabIndex),
+                child: switch (_tabIndex) {
+                  0 => _buildBudgetsTab(context, theme),
+                  1 => _buildInsightsTab(context, theme),
+                  _ => _buildCategoriesRulesTab(context, theme),
+                },
+              ),
+            ),
           ),
         ],
       ),

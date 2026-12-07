@@ -127,7 +127,7 @@ class AppearanceSettings {
   /// Enables ASCII sparklines & block progress bars (`▁▂▃▄`, `▓▓▓░░░`).
   final bool asciiChartsEnabled;
 
-  /// Enables Claude Code `> paisa.sh` / `● Read()` / `/tab` prefixes.
+  /// Enables Claude Code `> paisa.sh` / `● Read()` / `⎿` prefixes.
   final bool showPromptChrome;
 
   /// Active bundled UI font family.

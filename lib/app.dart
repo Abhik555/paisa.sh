@@ -58,8 +58,12 @@ class _PaisaShAppState extends ConsumerState<PaisaShApp>
       routes: <RouteBase>[
         GoRoute(
           path: '/onboarding',
-          builder: (context, state) => OnboardingScreen(
-            onFinished: () => context.go('/home'),
+          pageBuilder: (context, state) => _buildTerminalPage(
+            context: context,
+            state: state,
+            child: OnboardingScreen(
+              onFinished: () => context.go('/home'),
+            ),
           ),
         ),
         StatefulShellRoute(
@@ -125,22 +129,38 @@ class _PaisaShAppState extends ConsumerState<PaisaShApp>
         ),
         GoRoute(
           path: '/tx-detail',
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final tx = state.extra! as TransactionEntity;
-            return TransactionDetailScreen(transaction: tx);
+            return _buildTerminalPage(
+              context: context,
+              state: state,
+              child: TransactionDetailScreen(transaction: tx),
+            );
           },
         ),
         GoRoute(
           path: '/appearance',
-          builder: (context, state) => const AppearanceScreen(),
+          pageBuilder: (context, state) => _buildTerminalPage(
+            context: context,
+            state: state,
+            child: const AppearanceScreen(),
+          ),
         ),
         GoRoute(
           path: '/sms-debug',
-          builder: (context, state) => const SmsDebugScreen(),
+          pageBuilder: (context, state) => _buildTerminalPage(
+            context: context,
+            state: state,
+            child: const SmsDebugScreen(),
+          ),
         ),
         GoRoute(
           path: '/ui-gallery',
-          builder: (context, state) => const TerminalGalleryScreen(),
+          pageBuilder: (context, state) => _buildTerminalPage(
+            context: context,
+            state: state,
+            child: const TerminalGalleryScreen(),
+          ),
         ),
         GoRoute(
           path: '/glass-gallery',
@@ -179,6 +199,60 @@ class _PaisaShAppState extends ConsumerState<PaisaShApp>
         ref.read(liveSmsServiceProvider).drainPendingAndSyncRecent();
       }
     }
+  }
+
+  static CustomTransitionPage<void> _buildTerminalPage({
+    required BuildContext context,
+    required GoRouterState state,
+    required Widget child,
+  }) {
+    final reduceMotion = TerminalTheme.of(context).reduceMotion;
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      transitionDuration: reduceMotion
+          ? const Duration(milliseconds: 90)
+          : const Duration(milliseconds: 260),
+      reverseTransitionDuration: reduceMotion
+          ? const Duration(milliseconds: 80)
+          : const Duration(milliseconds: 220),
+      transitionsBuilder: (context, animation, secondaryAnimation, pageChild) {
+        if (reduceMotion) {
+          return FadeTransition(opacity: animation, child: pageChild);
+        }
+        final curvedIn = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        final curvedOut = CurvedAnimation(
+          parent: secondaryAnimation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.06, 0),
+            end: Offset.zero,
+          ).animate(curvedIn),
+          child: FadeTransition(
+            opacity: Tween<double>(begin: 0.0, end: 1.0).animate(
+              CurvedAnimation(
+                parent: animation,
+                curve: const Interval(0.0, 0.72, curve: Curves.easeOut),
+              ),
+            ),
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: Offset.zero,
+                end: const Offset(-0.025, 0),
+              ).animate(curvedOut),
+              child: pageChild,
+            ),
+          ),
+        );
+      },
+      child: child,
+    );
   }
 
   @override
@@ -334,25 +408,21 @@ class _PaisaShShell extends StatelessWidget {
       icon: Icons.terminal_outlined,
       selectedIcon: Icons.terminal_rounded,
       label: 'Home',
-      commandLabel: '/home',
     ),
     TerminalNavItem(
       icon: Icons.receipt_long_outlined,
       selectedIcon: Icons.receipt_long_rounded,
       label: 'Activity',
-      commandLabel: '/activity',
     ),
     TerminalNavItem(
       icon: Icons.pie_chart_outline_rounded,
       selectedIcon: Icons.pie_chart_rounded,
       label: 'Budgets',
-      commandLabel: '/budgets',
     ),
     TerminalNavItem(
       icon: Icons.tune_outlined,
       selectedIcon: Icons.tune_rounded,
       label: 'Settings',
-      commandLabel: '/settings',
     ),
   ];
 
@@ -414,7 +484,7 @@ class _BranchPagerContainerState extends State<_BranchPagerContainer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 190),
+    duration: const Duration(milliseconds: 220),
     value: 1.0,
   );
 
@@ -441,10 +511,12 @@ class _BranchPagerContainerState extends State<_BranchPagerContainer>
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = TerminalTheme.of(context).reduceMotion;
     final curved = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeOutCubic,
     );
+    final direction = widget.currentIndex >= _prevIndex ? 1.0 : -1.0;
 
     return AnimatedBuilder(
       animation: curved,
@@ -463,14 +535,25 @@ class _BranchPagerContainerState extends State<_BranchPagerContainer>
               enabled: isCurrent,
               child: IgnorePointer(
                 ignoring: !isCurrent,
-                child: widget.children[i],
+                child: RepaintBoundary(child: widget.children[i]),
               ),
             );
 
             if (animating && visible) {
-              child = Opacity(
-                opacity: isCurrent ? t : (1.0 - t),
-                child: child,
+              final dx = reduceMotion
+                  ? 0.0
+                  : (isCurrent
+                      ? direction * 24.0 * (1.0 - t)
+                      : -direction * 16.0 * t);
+              final opacity = isCurrent
+                  ? ((t - 0.12) / 0.88).clamp(0.0, 1.0)
+                  : (1.0 - (t / 0.72)).clamp(0.0, 1.0);
+              child = Transform.translate(
+                offset: Offset(dx, 0),
+                child: Opacity(
+                  opacity: opacity,
+                  child: child,
+                ),
               );
             }
 

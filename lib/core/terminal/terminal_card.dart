@@ -90,6 +90,57 @@ class TerminalCard extends StatelessWidget {
   }
 }
 
+/// Smoothly transitions between keyed tab or view children using a brief
+/// directional slide and fade while honoring [TerminalThemeData.reduceMotion].
+class TerminalTabTransition extends StatelessWidget {
+  /// Creates a [TerminalTabTransition].
+  const TerminalTabTransition({
+    required this.child,
+    super.key,
+  });
+
+  /// Keyed child widget representing the active tab or view.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TerminalTheme.of(context);
+    if (theme.reduceMotion) {
+      return child;
+    }
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      reverseDuration: const Duration(milliseconds: 160),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (currentChild, previousChildren) {
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            ...previousChildren,
+            ?currentChild,
+          ],
+        );
+      },
+      transitionBuilder: (child, animation) {
+        final offsetAnimation = Tween<Offset>(
+          begin: const Offset(0, 0.025),
+          end: Offset.zero,
+        ).animate(animation);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: offsetAnimation,
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
 /// Subtle motion wrapper keeping content immediately readable (zero opacity
 /// hiding) while honoring [TerminalThemeData.reduceMotion].
 class TerminalEntrance extends StatelessWidget {

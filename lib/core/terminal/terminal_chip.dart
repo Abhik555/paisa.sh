@@ -63,59 +63,66 @@ class TerminalChip extends StatelessWidget {
         constraints: const BoxConstraints(
           minHeight: AppTokens.minTouchTarget,
         ),
-        child: Material(
-          color: bg,
-          shape: RoundedRectangleBorder(
+        child: AnimatedContainer(
+          duration: theme.reduceMotion
+              ? Duration.zero
+              : AppTokens.fastDuration,
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: bg,
             borderRadius: BorderRadius.circular(theme.controlRadius),
-            side: BorderSide(color: border, width: 1),
+            border: Border.all(color: border, width: 1),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap != null
-                ? () {
-                    AppHaptics.selection();
-                    onTap?.call();
-                  }
-                : null,
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: AppTokens.space12,
-                right: onDelete != null ? 4 : AppTokens.space12,
-                top: 10,
-                bottom: 10,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (icon != null) ...<Widget>[
-                    Icon(icon, size: 15, color: fg),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(
-                    '$prefix$label',
-                    style: theme.monoStyle(
-                      fontSize: 12,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: textColor,
-                    ),
-                  ),
-                  if (onDelete != null) ...<Widget>[
-                    const SizedBox(width: 4),
-                    InkResponse(
-                      onTap: onDelete,
-                      radius: 20,
-                      child: SizedBox(
-                        width: 32,
-                        height: 28,
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: fg,
-                        ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap != null
+                  ? () {
+                      AppHaptics.selection();
+                      onTap?.call();
+                    }
+                  : null,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: AppTokens.space12,
+                  right: onDelete != null ? 4 : AppTokens.space12,
+                  top: 10,
+                  bottom: 10,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (icon != null) ...<Widget>[
+                      Icon(icon, size: 15, color: fg),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      '$prefix$label',
+                      style: theme.monoStyle(
+                        fontSize: 12,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        color: textColor,
                       ),
                     ),
+                    if (onDelete != null) ...<Widget>[
+                      const SizedBox(width: 4),
+                      InkResponse(
+                        onTap: onDelete,
+                        radius: 20,
+                        child: SizedBox(
+                          width: 32,
+                          height: 28,
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: fg,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

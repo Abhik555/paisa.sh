@@ -144,8 +144,8 @@ class _TerminalGalleryScreenState extends State<TerminalGalleryScreen> {
                     spacing: AppTokens.space8,
                     runSpacing: AppTokens.space8,
                     children: <Widget>[
-                      TerminalChip(label: '/month', selected: true),
-                      TerminalChip(label: '/week', showDetentPrefix: true),
+                      TerminalChip(label: 'Month', selected: true),
+                      TerminalChip(label: 'Week', showDetentPrefix: true),
                       TerminalTooltip(
                         message: 'Monospace tooltip preview',
                         child: TerminalChip(
@@ -243,13 +243,11 @@ class _TerminalGalleryScreenState extends State<TerminalGalleryScreen> {
               icon: Icons.terminal_outlined,
               selectedIcon: Icons.terminal_rounded,
               label: 'Home',
-              commandLabel: '/home',
             ),
             TerminalNavItem(
               icon: Icons.receipt_long_outlined,
               selectedIcon: Icons.receipt_long_rounded,
               label: 'Activity',
-              commandLabel: '/activity',
             ),
           ],
         ),

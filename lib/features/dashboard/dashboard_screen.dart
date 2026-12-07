@@ -127,14 +127,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     PeriodSelectionState state,
     TerminalThemeData theme,
   ) {
-    final prefix = theme.showPromptChrome ? '/' : '';
-    final items = <(SpendingPeriod, String)>[
-      (SpendingPeriod.today, '${prefix}today'),
-      (SpendingPeriod.week, '${prefix}week'),
-      (SpendingPeriod.month, '${prefix}month'),
-      (SpendingPeriod.quarter, '${prefix}quarter'),
-      (SpendingPeriod.financialYear, '${prefix}fy'),
-      (SpendingPeriod.custom, '${prefix}custom'),
+    const items = <(SpendingPeriod, String)>[
+      (SpendingPeriod.today, 'Today'),
+      (SpendingPeriod.week, 'Week'),
+      (SpendingPeriod.month, 'Month'),
+      (SpendingPeriod.quarter, 'Quarter'),
+      (SpendingPeriod.financialYear, 'FY'),
+      (SpendingPeriod.custom, 'Custom'),
     ];
 
     return SingleChildScrollView(

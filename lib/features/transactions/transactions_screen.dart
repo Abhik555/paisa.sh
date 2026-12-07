@@ -215,18 +215,23 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ),
           const SizedBox(height: AppTokens.space8),
           Expanded(
-            child: switch (viewMode) {
-              TransactionViewMode.timeline =>
-                _buildTimelineView(listAsync, appearance, theme),
-              TransactionViewMode.category =>
-                _buildCategoryView(metaAsync, appearance, theme),
-              TransactionViewMode.merchant =>
-                _buildMerchantView(metaAsync, appearance, theme),
-              TransactionViewMode.account =>
-                _buildAccountView(metaAsync, appearance, theme),
-              TransactionViewMode.calendar =>
-                _buildCalendarView(metaAsync, appearance, theme),
-            },
+            child: TerminalTabTransition(
+              child: KeyedSubtree(
+                key: ValueKey<TransactionViewMode>(viewMode),
+                child: switch (viewMode) {
+                  TransactionViewMode.timeline =>
+                    _buildTimelineView(listAsync, appearance, theme),
+                  TransactionViewMode.category =>
+                    _buildCategoryView(metaAsync, appearance, theme),
+                  TransactionViewMode.merchant =>
+                    _buildMerchantView(metaAsync, appearance, theme),
+                  TransactionViewMode.account =>
+                    _buildAccountView(metaAsync, appearance, theme),
+                  TransactionViewMode.calendar =>
+                    _buildCalendarView(metaAsync, appearance, theme),
+                },
+              ),
+            ),
           ),
         ],
       ),

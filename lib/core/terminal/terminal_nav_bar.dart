@@ -11,7 +11,7 @@ class TerminalNavItem {
     required this.icon,
     required this.selectedIcon,
     required this.label,
-    required this.commandLabel,
+    this.commandLabel,
   });
 
   /// Default outline icon.
@@ -23,11 +23,11 @@ class TerminalNavItem {
   /// Accessible & Material label (e.g. `Home`).
   final String label;
 
-  /// Slash command label (e.g. `/home`).
-  final String commandLabel;
+  /// Optional compact override label (defaults to [label]).
+  final String? commandLabel;
 }
 
-/// Compact-width bottom navigation bar styled as crisp terminal slash tabs
+/// Compact-width bottom navigation bar styled cleanly for terminal surfaces
 /// while honoring Android Material 3 touch targets (`>= 48dp`) and safe-area
 /// insets.
 class TerminalNavBar extends StatelessWidget {
@@ -69,9 +69,10 @@ class TerminalNavBar extends StatelessWidget {
                 final fg = selected
                     ? theme.accentColor
                     : theme.mutedForegroundColor;
-                final displayText = theme.showPromptChrome
-                    ? item.commandLabel
-                    : item.label;
+                final displayText = item.commandLabel ?? item.label;
+                final animDuration = theme.reduceMotion
+                    ? Duration.zero
+                    : AppTokens.fastDuration;
 
                 return Expanded(
                   child: Semantics(
@@ -90,9 +91,12 @@ class TerminalNavBar extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppTokens.space12,
+                            AnimatedContainer(
+                              duration: animDuration,
+                              curve: Curves.easeOutCubic,
+                              padding: EdgeInsets.symmetric(
+                                horizontal:
+                                    selected ? AppTokens.space16 : AppTokens.space12,
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
@@ -102,31 +106,38 @@ class TerminalNavBar extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(
                                   theme.controlRadius,
                                 ),
-                                border: selected
-                                    ? Border.all(
-                                        color: theme.accentColor.withValues(
-                                          alpha: 0.45,
-                                        ),
-                                      )
-                                    : null,
+                                border: Border.all(
+                                  color: selected
+                                      ? theme.accentColor.withValues(alpha: 0.45)
+                                      : Colors.transparent,
+                                ),
                               ),
-                              child: Icon(
-                                selected ? item.selectedIcon : item.icon,
-                                size: 20,
-                                color: fg,
+                              child: AnimatedScale(
+                                duration: animDuration,
+                                curve: Curves.easeOutCubic,
+                                scale: selected && !theme.reduceMotion ? 1.06 : 1.0,
+                                child: Icon(
+                                  selected ? item.selectedIcon : item.icon,
+                                  size: 20,
+                                  color: fg,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
-                              displayText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            AnimatedDefaultTextStyle(
+                              duration: animDuration,
+                              curve: Curves.easeOutCubic,
                               style: theme.monoStyle(
                                 fontSize: 11,
                                 fontWeight: selected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: fg,
+                              ),
+                              child: Text(
+                                displayText,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -199,9 +210,7 @@ class TerminalNavRail extends StatelessWidget {
               (item) => NavigationRailDestination(
                 icon: Icon(item.icon),
                 selectedIcon: Icon(item.selectedIcon),
-                label: Text(
-                  theme.showPromptChrome ? item.commandLabel : item.label,
-                ),
+                label: Text(item.commandLabel ?? item.label),
               ),
             )
             .toList(growable: false),
