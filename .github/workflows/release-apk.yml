@@ -1,4 +1,4 @@
-name: Build & Release Android APK
+name: Build & Release Android APKs & App Bundle
 
 on:
   push:
@@ -11,38 +11,38 @@ on:
 
 # Keep compute usage minimal: cancel any superseded build on main.
 concurrency:
-  group: release-apk-${{ github.ref }}
+  group: release-android-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
-  release-apk:
-    name: Test, Sign & Release APK (main only)
+  release-android:
+    name: Test, Sign & Release APKs + AAB (main only)
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
-      # Fail in ~2s before downloading SDKs if release signing secrets are missing.
+      # Fail in ~2s before downloading SDKs if any release signing secret is missing.
       - name: Verify signing secrets exist
         env:
-          HAS_KEY_PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES != '' }}
-          HAS_ROOT_JKS: ${{ secrets.ANDROID_ROOT_KEYSTORE_BASE64 != '' }}
-          HAS_HYBRID_JKS: ${{ secrets.ANDROID_HYBRID_KEYSTORE_BASE64 != '' }}
-          HAS_CLASSICAL_LINEAGE: ${{ secrets.ANDROID_CLASSICAL_LINEAGE_BASE64 != '' }}
-          HAS_PQC_LINEAGE: ${{ secrets.ANDROID_PQC_LINEAGE_BASE64 != '' }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+          ANDROID_ROOT_KEYSTORE_BASE64: ${{ secrets.ANDROID_ROOT_KEYSTORE_BASE64 }}
+          ANDROID_HYBRID_KEYSTORE_BASE64: ${{ secrets.ANDROID_HYBRID_KEYSTORE_BASE64 }}
+          ANDROID_CLASSICAL_LINEAGE_BASE64: ${{ secrets.ANDROID_CLASSICAL_LINEAGE_BASE64 }}
+          ANDROID_PQC_LINEAGE_BASE64: ${{ secrets.ANDROID_PQC_LINEAGE_BASE64 }}
         run: |
           set -euo pipefail
           missing=()
-          [ "$HAS_KEY_PROPS" = "true" ] || missing+=("ANDROID_KEY_PROPERTIES")
-          [ "$HAS_ROOT_JKS" = "true" ] || missing+=("ANDROID_ROOT_KEYSTORE_BASE64")
-          [ "$HAS_HYBRID_JKS" = "true" ] || missing+=("ANDROID_HYBRID_KEYSTORE_BASE64")
-          [ "$HAS_CLASSICAL_LINEAGE" = "true" ] || missing+=("ANDROID_CLASSICAL_LINEAGE_BASE64")
-          [ "$HAS_PQC_LINEAGE" = "true" ] || missing+=("ANDROID_PQC_LINEAGE_BASE64")
+          [ -n "${ANDROID_KEY_PROPERTIES:-}" ] || missing+=("ANDROID_KEY_PROPERTIES")
+          [ -n "${ANDROID_ROOT_KEYSTORE_BASE64:-}" ] || missing+=("ANDROID_ROOT_KEYSTORE_BASE64")
+          [ -n "${ANDROID_HYBRID_KEYSTORE_BASE64:-}" ] || missing+=("ANDROID_HYBRID_KEYSTORE_BASE64")
+          [ -n "${ANDROID_CLASSICAL_LINEAGE_BASE64:-}" ] || missing+=("ANDROID_CLASSICAL_LINEAGE_BASE64")
+          [ -n "${ANDROID_PQC_LINEAGE_BASE64:-}" ] || missing+=("ANDROID_PQC_LINEAGE_BASE64")
           if [ "${#missing[@]}" -gt 0 ]; then
-            echo "::error::Missing required signing secrets (${missing[*]}). Exiting early to avoid wasted compute."
+            echo "::error::Missing required repository secrets (${missing[*]}). Exiting early to avoid wasted compute."
             exit 1
           fi
 
@@ -100,7 +100,7 @@ jobs:
       - name: Fetch Dart dependencies
         run: flutter pub get
 
-      # Catch lint/test regressions before running R8 + release APK build.
+      # Catch lint/test regressions before running R8 + multi-target Android builds.
       - name: Run static analysis & unit tests
         run: |
           set -euo pipefail
@@ -122,13 +122,13 @@ jobs:
           printf '%s' "$CLASSICAL_LIN_B64" | tr -d '[:space:]' | base64 -d > android/app/vetra-classical.lineage
           printf '%s' "$PQC_LIN_B64" | tr -d '[:space:]' | base64 -d > android/app/vetra-pqc.lineage
 
-      - name: Build, hybrid-sign & verify release APK
+      # Build universal APK, split-per-ABI APKs (armeabi-v7a, arm64-v8a, x86_64),
+      # and AAB sequentially on a single warm Gradle/Dart daemon to minimize compute.
+      - name: Build, hybrid-sign & verify APKs + App Bundle
         id: build
         run: |
           set -euo pipefail
-          flutter build apk --release --no-pub
 
-          APK_RAW="build/app/outputs/flutter-apk/app-release.apk"
           SDK_BT="${{ steps.android-env.outputs.sdk_root }}/build-tools/37.0.0"
           APKSIGNER="$SDK_BT/apksigner"
           ZIPALIGN="$SDK_BT/zipalign"
@@ -153,47 +153,80 @@ jobs:
 
           export ROOT_PASS STORE_PASS KEY_PASS
 
-          "$APKSIGNER" sign \
-            --v1-signing-enabled false \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            --v4-signing-enabled false \
-            --hybrid-min-sdk-version 37 \
-            --ks android/app/vetra-release.jks \
-            --ks-key-alias "$ROOT_ALIAS" \
-            --ks-pass "env:ROOT_PASS" \
-            --key-pass "env:ROOT_PASS" \
-            --next-signer \
-            --ks "android/app/$STORE_FILE" \
-            --ks-key-alias "$CLASSICAL_ALIAS" \
-            --ks-pass "env:STORE_PASS" \
-            --key-pass "env:KEY_PASS" \
-            --hybrid-signer-role classical \
-            --signer-lineage android/app/vetra-classical.lineage \
-            --next-signer \
-            --ks "android/app/$STORE_FILE" \
-            --ks-key-alias "$PQC_ALIAS" \
-            --ks-pass "env:STORE_PASS" \
-            --key-pass "env:KEY_PASS" \
-            --hybrid-signer-role pqc \
-            --signer-lineage android/app/vetra-pqc.lineage \
-            "$APK_RAW"
+          sign_and_verify_apk() {
+            local apk_file="$1"
+            echo "==> Hybrid signing: $apk_file"
+            "$APKSIGNER" sign \
+              --v1-signing-enabled false \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --v4-signing-enabled false \
+              --hybrid-min-sdk-version 37 \
+              --ks android/app/vetra-release.jks \
+              --ks-key-alias "$ROOT_ALIAS" \
+              --ks-pass "env:ROOT_PASS" \
+              --key-pass "env:ROOT_PASS" \
+              --next-signer \
+              --ks "android/app/$STORE_FILE" \
+              --ks-key-alias "$CLASSICAL_ALIAS" \
+              --ks-pass "env:STORE_PASS" \
+              --key-pass "env:KEY_PASS" \
+              --hybrid-signer-role classical \
+              --signer-lineage android/app/vetra-classical.lineage \
+              --next-signer \
+              --ks "android/app/$STORE_FILE" \
+              --ks-key-alias "$PQC_ALIAS" \
+              --ks-pass "env:STORE_PASS" \
+              --key-pass "env:KEY_PASS" \
+              --hybrid-signer-role pqc \
+              --signer-lineage android/app/vetra-pqc.lineage \
+              "$apk_file"
 
-          "$ZIPALIGN" -c -P 16 4 "$APK_RAW"
-          "$APKSIGNER" verify --min-sdk-version 24 -v "$APK_RAW"
+            "$ZIPALIGN" -c -P 16 4 "$apk_file"
+            "$APKSIGNER" verify --min-sdk-version 24 -v "$apk_file"
+          }
 
-          APP_VERSION="$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/')"
+          VERSION_LINE="$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*//; s/[[:space:]]+$//')"
+          APP_VERSION="${VERSION_LINE%%+*}"
+          APP_BUILD="${VERSION_LINE##*+}"
           TAG="v${APP_VERSION}-b${GITHUB_RUN_NUMBER}"
-          OUT_NAME="paisa-sh-${TAG}.apk"
 
+          rm -rf dist
           mkdir -p dist
-          cp "$APK_RAW" "dist/$OUT_NAME"
-          (cd dist && sha256sum "$OUT_NAME" > SHA256SUMS.txt)
+
+          echo "==> Building universal release APK..."
+          flutter build apk --release --no-pub
+          UNIVERSAL_APK="build/app/outputs/flutter-apk/app-release.apk"
+          sign_and_verify_apk "$UNIVERSAL_APK"
+          cp "$UNIVERSAL_APK" "dist/paisa-sh-${TAG}-universal.apk"
+
+          echo "==> Building per-ABI split release APKs (arm64-v8a, armeabi-v7a, x86_64)..."
+          flutter build apk --release --split-per-abi --no-pub
+          shopt -s nullglob
+          SPLIT_APKS=(build/app/outputs/flutter-apk/app-*-release.apk)
+          if [ "${#SPLIT_APKS[@]}" -eq 0 ]; then
+            echo "::error::No split-per-abi APKs found after build."
+            exit 1
+          fi
+          for split_apk in "${SPLIT_APKS[@]}"; do
+            base_name="$(basename "$split_apk")"
+            abi="${base_name#app-}"
+            abi="${abi%-release.apk}"
+            sign_and_verify_apk "$split_apk"
+            cp "$split_apk" "dist/paisa-sh-${TAG}-${abi}.apk"
+          done
+
+          echo "==> Building release Android App Bundle (.aab)..."
+          flutter build appbundle --release --no-pub
+          AAB_FILE="build/app/outputs/bundle/release/app-release.aab"
+          jarsigner -verify "$AAB_FILE"
+          cp "$AAB_FILE" "dist/paisa-sh-${TAG}.aab"
+
+          (cd dist && sha256sum * > SHA256SUMS.txt)
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "apk_path=dist/$OUT_NAME" >> "$GITHUB_OUTPUT"
-          echo "apk_name=$OUT_NAME" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(cut -d' ' -f1 dist/SHA256SUMS.txt)" >> "$GITHUB_OUTPUT"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "app_build=$APP_BUILD" >> "$GITHUB_OUTPUT"
 
       - name: Scrub temporary signing files
         if: always()
@@ -203,24 +236,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.build.outputs.tag }}
-          APK_PATH: ${{ steps.build.outputs.apk_path }}
-          APK_NAME: ${{ steps.build.outputs.apk_name }}
-          APK_SHA256: ${{ steps.build.outputs.sha256 }}
+          APP_VERSION: ${{ steps.build.outputs.app_version }}
+          APP_BUILD: ${{ steps.build.outputs.app_build }}
         run: |
           set -euo pipefail
-          NOTES=$(cat <<EOF
-          Automated release APK built from \`main\` commit \`${GITHUB_SHA}\`.
+          {
+            echo "Automated release artifacts for **Paisa.sh** (\`${APP_VERSION}+${APP_BUILD}\`) built from \`main\` commit \`${GITHUB_SHA}\`."
+            echo ""
+            echo "### Artifacts"
+            echo "- \`paisa-sh-${TAG}-universal.apk\` — Universal APK (all ABIs)"
+            echo "- \`paisa-sh-${TAG}-arm64-v8a.apk\` — 64-bit ARM (ARMv8)"
+            echo "- \`paisa-sh-${TAG}-armeabi-v7a.apk\` — 32-bit ARM (ARMv7)"
+            echo "- \`paisa-sh-${TAG}-x86_64.apk\` — 64-bit x86_64"
+            echo "- \`paisa-sh-${TAG}.aab\` — Android App Bundle"
+            echo "- \`SHA256SUMS.txt\` — Checksums for all artifacts"
+            echo ""
+            echo "### Verification"
+            echo "- **APKs:** Signed with APK Signature Scheme v2, v3, and v3.2 Hybrid Post-Quantum (\`EC secp384r1\` + \`ML-DSA-87\`); verified via \`apksigner verify --min-sdk-version 24\` & \`zipalign -c -P 16 4\`"
+            echo "- **AAB:** Verified via \`jarsigner -verify\`"
+            echo ""
+            echo "### SHA-256 Checksums"
+            echo '```text'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } > release_notes.md
 
-          ### Verification
-          - **Signing schemes:** APK Signature Scheme v2, v3, and v3.2 Hybrid Post-Quantum (\`EC secp384r1\` + \`ML-DSA-87\`)
-          - **Android compatibility:** Verified for Android 7.0+ (API 24+) through Android 15/16+
-          - **File:** \`${APK_NAME}\`
-          - **SHA-256:** \`${APK_SHA256}\`
-          EOF
-          )
           gh release create "$TAG" \
-            "$APK_PATH" \
-            "dist/SHA256SUMS.txt" \
+            dist/* \
             --target "$GITHUB_SHA" \
             --title "Paisa.sh ${TAG}" \
-            --notes "$NOTES"
+            --notes-file release_notes.md
