@@ -229,7 +229,7 @@ A disciplined high-contrast terminal palette anchored by deep obsidian slate (or
 Paisa.sh structures screens on an `8dp` spatial grid (`space-4`, `space-8`, `space-12`, `space-16`, `space-20`, `space-24`, `space-32`). Screen scrolls use `16dp` horizontal padding (`space-16`), `12dp` top and inter-card vertical rhythm (`space-12`), and `24dp` bottom clearance (`space-24`). Compact `2x2` metric grids (`QuickStatsGrid`) replace wide horizontal card carousels so critical metrics remain visible without off-screen scrolling.
 
 Two responsive layout classes govern shell navigation in `lib/app.dart`:
-- **Compact (`< 600dp` width):** Top `TerminalAppBar` (`56dp` height + top safe area) paired with a 4-destination `TerminalNavBar` (`64dp` height + bottom safe area) showing `Home`, `Activity`, `Budgets`, and `Settings`.
+- **Compact (`< 600dp` width):** Top `TerminalAppBar` (`56dp` height + top safe area) paired with a 4-destination Material 3 Expressive floating `TerminalNavBar` (`64dp` pill container + bottom safe area) showing `Home`, `Activity`, `Budgets`, and `Settings`.
 - **Expanded (`>= 600dp` width):** Replaces the bottom bar with a left-docked `TerminalNavRail` bordered by a `1dp` right hairline alongside the expanded branch viewport.
 
 User-controlled `ListDensity` toggles vertical row padding inside `TerminalListTile` between `comfortable` (`12dp` vertical) and `compact` (`8dp` vertical), while global `MediaQuery.textScaler` honors user scale multipliers from `0.85` to `1.25`.
@@ -283,7 +283,7 @@ Every `Terminal*` primitive is opaque, `1dp`-bordered, and wired to `TerminalThe
 
 ### Navigation
 - **Top Bar (`TerminalAppBar`):** `56dp` height on `obsidian-canvas` with `1dp` bottom border, `16px` bold monospace `> paisa.sh` prompt prefix, muted `--flag` args, `[● LOCAL]` phosphor-mint status pill, and `48dp` icon actions.
-- **Bottom Bar / Side Rail (`TerminalNavBar` / `TerminalNavRail`):** `64dp` bottom bar (`< 600dp`) or docked left `NavigationRail` (`>= 600dp`) on `obsidian-surface` with `1dp` divider stroke. Displays `/home`, `/activity`, `/budgets`, `/settings` in `11px` monospace; active tab animates smoothly into a `14%` accent pill with `45%` accent border.
+- **Bottom Bar / Side Rail (`TerminalNavBar` / `TerminalNavRail`):** `64dp` Material 3 Expressive (`m3e_core`) `M3EHorizontalFloatingToolbar` + `M3EToggleButtonGroup` (`< 600dp`) or docked left `NavigationRail` (`>= 600dp`) on `obsidian-surface` with `1dp` `borderColor` hairline and zero shadow elevation (`0dp`). Unselected segments show icon buttons on `obsidian-well`; the active tab expands via spring morphing to display its accent-filled pill/squircle and bold `12px` monospace label (`Home`, `Activity`, `Budgets`, `Settings`) while respecting `sharpGrid` corner geometry and `reduceMotion`.
 
 ### Signature Components
 - **Tool Header & Parse Tree (`TerminalToolHeader` + `TerminalTreeOutput`):** Claude Code `● Tool(arg)` header paired with a flat, borderless `obsidian-well` box rendering `├─` and `└─` monospace trace lines (`UPI Ref`, `Bank SMS`, `Rule Match`, `Confidence`).

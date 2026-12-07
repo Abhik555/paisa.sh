@@ -1,3 +1,4 @@
+import 'package:m3e_core/m3e_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
@@ -27,9 +28,9 @@ class TerminalNavItem {
   final String? commandLabel;
 }
 
-/// Compact-width bottom navigation bar styled cleanly for terminal surfaces
-/// while honoring Android Material 3 touch targets (`>= 48dp`) and safe-area
-/// insets.
+/// Compact-width Material 3 Expressive floating navigation bar styled with
+/// active [TerminalTheme] CLI colors, monospace labels, zero shadows, and
+/// `48dp` touch targets.
 class TerminalNavBar extends StatelessWidget {
   /// Creates a [TerminalNavBar].
   const TerminalNavBar({
@@ -51,102 +52,132 @@ class TerminalNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
+    final isSharp = theme.borderStyle == TerminalBorderStyle.sharpGrid;
+    final motion = theme.reduceMotion
+        ? M3EMotion.standardEffectsFast
+        : M3EMotion.expressiveSpatialFast;
 
-    return Material(
-      color: theme.surfaceColor,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: theme.borderColor, width: 1)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: List<Widget>.generate(items.length, (i) {
-                final item = items[i];
-                final selected = i == currentIndex;
-                final fg = selected
-                    ? theme.accentColor
-                    : theme.mutedForegroundColor;
-                final displayText = item.commandLabel ?? item.label;
-                final animDuration = theme.reduceMotion
-                    ? Duration.zero
-                    : AppTokens.fastDuration;
+    final toolbarRadius = isSharp
+        ? 0.0
+        : (theme.borderStyle == TerminalBorderStyle.hairline ? 20.0 : 32.0);
+    final toolbarShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(toolbarRadius),
+      side: BorderSide(color: theme.borderColor, width: 1),
+    );
 
-                return Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: selected,
-                    label: item.label,
-                    child: InkWell(
-                      onTap: () {
-                        if (i != currentIndex) {
-                          AppHaptics.selection();
-                        }
-                        onTap(i);
-                      },
-                      child: SizedBox(
-                        height: 64,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            AnimatedContainer(
-                              duration: animDuration,
-                              curve: Curves.easeOutCubic,
-                              padding: EdgeInsets.symmetric(
-                                horizontal:
-                                    selected ? AppTokens.space16 : AppTokens.space12,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? theme.accentColor.withValues(alpha: 0.14)
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(
-                                  theme.controlRadius,
-                                ),
-                                border: Border.all(
-                                  color: selected
-                                      ? theme.accentColor.withValues(alpha: 0.45)
-                                      : Colors.transparent,
-                                ),
-                              ),
-                              child: AnimatedScale(
-                                duration: animDuration,
-                                curve: Curves.easeOutCubic,
-                                scale: selected && !theme.reduceMotion ? 1.06 : 1.0,
-                                child: Icon(
-                                  selected ? item.selectedIcon : item.icon,
-                                  size: 20,
-                                  color: fg,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            AnimatedDefaultTextStyle(
-                              duration: animDuration,
-                              curve: Curves.easeOutCubic,
-                              style: theme.monoStyle(
-                                fontSize: 11,
-                                fontWeight: selected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: fg,
-                              ),
-                              child: Text(
-                                displayText,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
+    final buttonRadius = isSharp ? 0.0 : 24.0;
+    final checkedRadius = isSharp ? 0.0 : 14.0;
+    final pressedRadius = isSharp ? 0.0 : 10.0;
+
+    final itemDecoration = M3EToggleButtonDecoration(
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return theme.accentColor;
+        }
+        return theme.surfaceAltColor;
+      }),
+      foregroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return theme.onAccentColor;
+        }
+        return theme.mutedForegroundColor;
+      }),
+      side: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return BorderSide(color: theme.accentColor, width: 1);
+        }
+        return BorderSide(color: theme.borderColor, width: 1);
+      }),
+      motion: motion,
+      haptic: M3EHapticFeedback.none,
+      borderRadius: buttonRadius,
+      uncheckedRadius: buttonRadius,
+      checkedRadius: checkedRadius,
+      pressedRadius: pressedRadius,
+      hoveredRadius: isSharp ? 0.0 : 18.0,
+    );
+
+    return ColoredBox(
+      color: theme.backgroundColor,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.space16,
+            AppTokens.space8,
+            AppTokens.space16,
+            AppTokens.space12,
+          ),
+          child: Center(
+            heightFactor: 1.0,
+            child: M3EHorizontalFloatingToolbar(
+              expanded: true,
+              decoration: M3EFloatingToolbarDecoration(
+                colors: M3EFloatingToolbarColors(
+                  toolbarContainerColor: theme.surfaceColor,
+                  toolbarContentColor: theme.foregroundColor,
+                  fabContainerColor: theme.accentColor,
+                  fabContentColor: theme.onAccentColor,
+                ),
+                shape: toolbarShape,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 6,
+                ),
+                containerSize: 64,
+                expandedShadowElevation: 0,
+                collapsedShadowElevation: 0,
+                motion: motion,
+              ),
+              content: M3EToggleButtonGroup(
+                type: M3EButtonGroupType.standard,
+                shape: isSharp ? M3EButtonShape.square : M3EButtonShape.round,
+                style: M3EButtonStyle.filled,
+                density: M3EButtonGroupDensity.compact,
+                spacing: 6,
+                neighborSquish: !theme.reduceMotion,
+                expandedRatio: theme.reduceMotion ? 0.0 : 0.14,
+                overflow: M3EButtonGroupOverflow.scroll,
+                selectedIndex: currentIndex,
+                onSelectedIndexChanged: (nextIndex) {
+                  if (nextIndex == null) {
+                    onTap(currentIndex);
+                    return;
+                  }
+                  if (nextIndex != currentIndex) {
+                    AppHaptics.selection();
+                  }
+                  onTap(nextIndex);
+                },
+                size: M3EButtonSize.custom(
+                  height: AppTokens.minTouchTarget,
+                  hPadding: 14,
+                  iconSize: 20,
+                  iconGap: 6,
+                ),
+                decoration: itemDecoration,
+                actions: List<M3EToggleButtonGroupAction>.generate(items.length, (
+                  i,
+                ) {
+                  final item = items[i];
+                  final selected = i == currentIndex;
+                  final displayText = item.commandLabel ?? item.label;
+
+                  return M3EToggleButtonGroupAction(
+                    icon: Icon(selected ? item.selectedIcon : item.icon),
+                    checkedLabel: Text(
+                      displayText,
+                      style: theme.monoStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: theme.onAccentColor,
                       ),
                     ),
-                  ),
-                );
-              }),
+                    semanticLabel: item.label,
+                    tooltip: item.label,
+                  );
+                }),
+              ),
             ),
           ),
         ),
@@ -155,8 +186,8 @@ class TerminalNavBar extends StatelessWidget {
   }
 }
 
-/// Expanded-width (tablet/foldable) side [NavigationRail] matching
-/// [TerminalNavBar] semantics per Android adaptive guidelines.
+/// Expanded-width (tablet/foldable) side navigation rail matching
+/// [TerminalNavBar] semantics and active CLI theming.
 class TerminalNavRail extends StatelessWidget {
   /// Creates a [TerminalNavRail].
   const TerminalNavRail({
@@ -178,6 +209,8 @@ class TerminalNavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
+    final isSharp = theme.borderStyle == TerminalBorderStyle.sharpGrid;
+
     return Container(
       decoration: BoxDecoration(
         color: theme.surfaceColor,
@@ -193,8 +226,11 @@ class TerminalNavRail extends StatelessWidget {
           onTap(i);
         },
         labelType: NavigationRailLabelType.all,
-        indicatorColor: theme.accentColor.withValues(alpha: 0.16),
-        selectedIconTheme: IconThemeData(color: theme.accentColor),
+        indicatorColor: theme.accentColor,
+        indicatorShape: isSharp
+            ? const RoundedRectangleBorder()
+            : const StadiumBorder(),
+        selectedIconTheme: IconThemeData(color: theme.onAccentColor),
         unselectedIconTheme: IconThemeData(color: theme.mutedForegroundColor),
         selectedLabelTextStyle: theme.monoStyle(
           fontSize: 11,

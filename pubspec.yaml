@@ -1,7 +1,7 @@
 name: expense_tracker_glass
 description: "Paisa.sh — Privacy-first offline Android UPI expense tracker with a Claude Code terminal & ASCII TUI interface."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.14.0
@@ -48,6 +48,7 @@ dependencies:
   crypto: ^3.0.8
   intl: ^0.20.3
   dynamic_color: ^2.1.0
+  m3e_core: ^1.1.6
 
 dev_dependencies:
   flutter_test:

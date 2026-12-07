@@ -439,8 +439,11 @@ class _PaisaShShell extends StatelessWidget {
       );
     }
 
+    final theme = TerminalTheme.of(context);
+
     if (useRail) {
       return Scaffold(
+        backgroundColor: theme.backgroundColor,
         body: Row(
           children: <Widget>[
             TerminalNavRail(
@@ -455,6 +458,7 @@ class _PaisaShShell extends StatelessWidget {
     }
 
     return Scaffold(
+      backgroundColor: theme.backgroundColor,
       body: navigationShell,
       bottomNavigationBar: TerminalNavBar(
         currentIndex: currentIndex,

@@ -1,6 +1,7 @@
 import 'package:expense_tracker_glass/core/terminal/terminal.dart';
 import 'package:expense_tracker_glass/features/debug/terminal_gallery_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:m3e_core/m3e_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -65,5 +66,65 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(TerminalDialog), findsOneWidget);
     expect(find.text('Confirm Action'), findsOneWidget);
+  });
+
+  testWidgets('TerminalNavBar renders M3E toolbar and switches tabs cleanly', (
+    tester,
+  ) async {
+    var currentIndex = 0;
+    const items = <TerminalNavItem>[
+      TerminalNavItem(
+        icon: Icons.terminal_outlined,
+        selectedIcon: Icons.terminal_rounded,
+        label: 'Home',
+      ),
+      TerminalNavItem(
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long_rounded,
+        label: 'Activity',
+      ),
+      TerminalNavItem(
+        icon: Icons.pie_chart_outline_rounded,
+        selectedIcon: Icons.pie_chart_rounded,
+        label: 'Budgets',
+      ),
+      TerminalNavItem(
+        icon: Icons.tune_outlined,
+        selectedIcon: Icons.tune_rounded,
+        label: 'Settings',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(useMaterial3: true),
+        home: TerminalTheme(
+          data: TerminalThemeData.fromSpec(TerminalPalettes.claudeObsidian),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              return Scaffold(
+                body: const SizedBox.expand(),
+                bottomNavigationBar: TerminalNavBar(
+                  currentIndex: currentIndex,
+                  items: items,
+                  onTap: (next) => setState(() => currentIndex = next),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(M3EHorizontalFloatingToolbar), findsOneWidget);
+    expect(find.byType(M3EToggleButtonGroup), findsOneWidget);
+    expect(find.text('Home'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.receipt_long_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(currentIndex, 1);
+    expect(find.text('Activity'), findsWidgets);
   });
 }
