@@ -128,6 +128,11 @@ void main() {
     await tester.pump();
 
     expect(find.byType(M3EHorizontalFloatingToolbar), findsOneWidget);
+    final toolbar = tester.widget<M3EHorizontalFloatingToolbar>(
+      find.byType(M3EHorizontalFloatingToolbar),
+    );
+    expect(toolbar.decoration?.expandedShadowElevation, 0);
+    expect(toolbar.decoration?.collapsedShadowElevation, 0);
     expect(find.byType(M3EToggleButtonGroup), findsOneWidget);
     expect(find.text('Home'), findsWidgets);
     expect(tester.getSize(find.byTooltip('Budgets').first), const Size(48, 48));

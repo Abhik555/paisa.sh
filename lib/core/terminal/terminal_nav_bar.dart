@@ -29,9 +29,9 @@ class TerminalNavItem {
 }
 
 /// Compact-width floating Material 3 Expressive navigation bar styled with
-/// opaque active [TerminalTheme] CLI colors, exact circular (`48×48`) icon
-/// targets, a round active capsule, and zero surrounding background box so it
-/// floats cleanly above scrollable content.
+/// active [TerminalTheme] CLI colors, zero ambient shadow, a crisp `1dp`
+/// hairline pill border, transparent `48×48` inactive icon targets, and a
+/// muted tonal active capsule.
 class TerminalNavBar extends StatelessWidget {
   /// Creates a [TerminalNavBar].
   const TerminalNavBar({
@@ -53,32 +53,41 @@ class TerminalNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
+    final palette = _NavChromeColors.fromTheme(theme);
     final motion = theme.reduceMotion
         ? M3EMotion.standardEffectsFast
         : M3EMotion.expressiveSpatialFast;
 
-    final toolbarBg = Color.alphaBlend(
-      theme.foregroundColor.withValues(alpha: 0.05),
-      theme.surfaceColor,
-    );
     final toolbarShape = StadiumBorder(
-      side: BorderSide(color: theme.borderColor, width: 1),
+      side: BorderSide(color: palette.toolbarBorder, width: 1),
     );
 
     final itemDecoration = M3EToggleButtonDecoration(
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return theme.accentColor;
+          return palette.activePillBg;
         }
-        return theme.surfaceAltColor;
+        return Colors.transparent;
       }),
       foregroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return theme.onAccentColor;
+          return palette.activeFg;
         }
-        return theme.mutedForegroundColor;
+        return palette.inactiveFg;
       }),
-      side: const WidgetStatePropertyAll<BorderSide>(BorderSide.none),
+      overlayColor: WidgetStatePropertyAll<Color>(
+        theme.foregroundColor.withValues(alpha: 0.08),
+      ),
+      surfaceTintColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+      side: WidgetStateProperty.resolveWith((states) {
+        if (theme.highContrast && states.contains(WidgetState.selected)) {
+          return BorderSide(
+            color: theme.accentColor.withValues(alpha: 0.65),
+            width: 1,
+          );
+        }
+        return BorderSide.none;
+      }),
       motion: motion,
       haptic: M3EHapticFeedback.none,
       borderRadius: 24,
@@ -103,19 +112,16 @@ class TerminalNavBar extends StatelessWidget {
             expanded: true,
             decoration: M3EFloatingToolbarDecoration(
               colors: M3EFloatingToolbarColors(
-                toolbarContainerColor: toolbarBg,
+                toolbarContainerColor: palette.toolbarBg,
                 toolbarContentColor: theme.foregroundColor,
-                fabContainerColor: theme.accentColor,
-                fabContentColor: theme.onAccentColor,
+                fabContainerColor: palette.activePillBg,
+                fabContentColor: palette.activeFg,
               ),
               shape: toolbarShape,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 8,
-              ),
+              contentPadding: const EdgeInsets.all(AppTokens.space8),
               containerSize: 64,
-              expandedShadowElevation: 6,
-              collapsedShadowElevation: 6,
+              expandedShadowElevation: 0,
+              collapsedShadowElevation: 0,
               motion: motion,
             ),
             content: M3EToggleButtonGroup(
@@ -123,7 +129,7 @@ class TerminalNavBar extends StatelessWidget {
               shape: M3EButtonShape.round,
               style: M3EButtonStyle.filled,
               density: M3EButtonGroupDensity.compact,
-              spacing: 8,
+              spacing: AppTokens.space4,
               neighborSquish: !theme.reduceMotion,
               expandedRatio: theme.reduceMotion ? 0.0 : 0.14,
               overflow: M3EButtonGroupOverflow.scroll,
@@ -158,10 +164,12 @@ class TerminalNavBar extends StatelessWidget {
                   icon: Icon(selected ? item.selectedIcon : item.icon),
                   checkedLabel: Text(
                     displayText,
-                    style: theme.monoStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: theme.onAccentColor,
+                    style: TextStyle(
+                      fontFamily: theme.uiFontFamily,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.1,
+                      color: palette.activeFg,
                     ),
                   ),
                   semanticLabel: item.label,
@@ -199,6 +207,7 @@ class TerminalNavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
+    final palette = _NavChromeColors.fromTheme(theme);
 
     return Container(
       decoration: BoxDecoration(
@@ -215,18 +224,21 @@ class TerminalNavRail extends StatelessWidget {
           onTap(i);
         },
         labelType: NavigationRailLabelType.all,
-        indicatorColor: theme.accentColor,
+        indicatorColor: palette.activePillBg,
         indicatorShape: const StadiumBorder(),
-        selectedIconTheme: IconThemeData(color: theme.onAccentColor),
-        unselectedIconTheme: IconThemeData(color: theme.mutedForegroundColor),
-        selectedLabelTextStyle: theme.monoStyle(
+        selectedIconTheme: IconThemeData(color: palette.activeFg),
+        unselectedIconTheme: IconThemeData(color: palette.inactiveFg),
+        selectedLabelTextStyle: TextStyle(
+          fontFamily: theme.uiFontFamily,
           fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: theme.accentColor,
+          fontWeight: FontWeight.w600,
+          color: palette.activeFg,
         ),
-        unselectedLabelTextStyle: theme.monoStyle(
+        unselectedLabelTextStyle: TextStyle(
+          fontFamily: theme.uiFontFamily,
           fontSize: 11,
-          color: theme.mutedForegroundColor,
+          fontWeight: FontWeight.w500,
+          color: palette.inactiveFg,
         ),
         destinations: items
             .map(
@@ -240,4 +252,59 @@ class TerminalNavRail extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NavChromeColors {
+  const _NavChromeColors({
+    required this.toolbarBg,
+    required this.toolbarBorder,
+    required this.activePillBg,
+    required this.activeFg,
+    required this.inactiveFg,
+  });
+
+  factory _NavChromeColors.fromTheme(TerminalThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
+    final toolbarBg = isDark
+        ? (theme.isAmoled
+              ? const Color(0xFF07080A)
+              : Color.lerp(Colors.black, theme.backgroundColor, 0.45)!)
+        : theme.surfaceColor;
+    final toolbarBorder = theme.highContrast
+        ? theme.foregroundColor.withValues(alpha: 0.48)
+        : Color.lerp(
+            theme.borderColor,
+            theme.foregroundColor,
+            isDark ? 0.14 : 0.12,
+          )!;
+    final activePillBg = Color.alphaBlend(
+      theme.accentColor.withValues(
+        alpha: isDark
+            ? (theme.highContrast ? 0.30 : 0.24)
+            : (theme.highContrast ? 0.22 : 0.16),
+      ),
+      theme.surfaceAltColor,
+    );
+    final inactiveFg = isDark
+        ? Color.lerp(
+            theme.mutedForegroundColor,
+            theme.foregroundColor,
+            theme.highContrast ? 0.65 : 0.35,
+          )!
+        : theme.mutedForegroundColor;
+
+    return _NavChromeColors(
+      toolbarBg: toolbarBg,
+      toolbarBorder: toolbarBorder,
+      activePillBg: activePillBg,
+      activeFg: theme.foregroundColor,
+      inactiveFg: inactiveFg,
+    );
+  }
+
+  final Color toolbarBg;
+  final Color toolbarBorder;
+  final Color activePillBg;
+  final Color activeFg;
+  final Color inactiveFg;
 }
