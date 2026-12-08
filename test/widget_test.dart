@@ -134,6 +134,7 @@ void main() {
     expect(toolbar.decoration?.expandedShadowElevation, 0);
     expect(toolbar.decoration?.collapsedShadowElevation, 0);
     expect(find.byType(M3EToggleButtonGroup), findsOneWidget);
+    expect(find.byType(M3EToggleButton), findsWidgets);
     expect(find.text('Home'), findsWidgets);
     expect(tester.getSize(find.byTooltip('Budgets').first), const Size(48, 48));
 

@@ -477,6 +477,29 @@ class _PaisaShShell extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
+            child: IgnorePointer(
+              child: Container(
+                height: mq.padding.bottom + 96,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const <double>[0.0, 0.34, 0.72, 1.0],
+                    colors: <Color>[
+                      theme.backgroundColor.withValues(alpha: 0.0),
+                      theme.backgroundColor.withValues(alpha: 0.78),
+                      theme.backgroundColor.withValues(alpha: 0.96),
+                      theme.backgroundColor,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
             child: TerminalNavBar(
               currentIndex: currentIndex,
               items: _items,
